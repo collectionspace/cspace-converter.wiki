@@ -1,0 +1,113 @@
+* pairs
+
+#+BEGIN_SRC xml
+<sex>male</sex>
+<recordStatus>approved</recordStatus>
+<numberOfObjects>1</numberOfObjects>
+#+END_SRC
+
+* simple groups
+
+#+BEGIN_SRC xml
+    <objectProductionPlaceGroupList>
+      <objectProductionPlaceGroup>
+        <objectProductionPlaceRole/>
+        <objectProductionPlace>Louisville, KY</objectProductionPlace>
+      </objectProductionPlaceGroup>
+    </objectProductionPlaceGroupList>
+
+    <technicalAttributeGroupList>
+      <technicalAttributeGroup>
+        <technicalAttribute>record-speed</technicalAttribute>
+        <technicalAttributeMeasurementUnit/>
+        <technicalAttributeMeasurement/>
+      </technicalAttributeGroup>
+    </technicalAttributeGroupList>
+#+END_SRC
+
+The code for handling these might look like:
+
+#+BEGIN_SRC ruby
+def self.simple_groups
+  {
+    'productionplace' => 'objectProductionPlace',
+    'techattribute' => 'technicalAttribute',
+  }
+end
+
+def self.map(xml, attributes)
+  CSXML::Helpers.add_simple_groups(xml, attributes, CoreCollectionObject.simple_groups)
+end
+#+END_SRC
+
+Alternately, each field could be handled separately: 
+
+#+BEGIN_SRC ruby
+CSXML.add_group_list(xml, 'technicalAttribute', [{technicalAttribute => attributes['techattribute']}])
+#+END_SRC
+
+* group list containing another group list
+
+One example is the ~titleGroup~, which contains ~titleTranslationSubGroupList~: 
+
+#+BEGIN_SRC xml
+<titleGroupList>
+      <titleGroup>
+        <titleTranslationSubGroupList>
+          <titleTranslationSubGroup>
+            <titleTranslation>Un Homme</titleTranslation>
+            <titleTranslationLanguage>urn:cspace:core.collectionspace.org:vocabularies:name(languages):item:name(fra)'French'</titleTranslationLanguage>
+          </titleTranslationSubGroup>
+        </titleTranslationSubGroupList>
+        <titleType/>
+        <titleLanguage>urn:cspace:core.collectionspace.org:vocabularies:name(languages):item:name(eng)'English'</titleLanguage>
+        <title>A Man</title>
+      </titleGroup>
+    </titleGroupList>
+#+END_SRC
+
+Another could be ~commingledRemainsGroupList/commingledRemainsGroup/mortuaryTreatmentGroupList/mortuaryTreatmentGroup/mortuaryTreatment~ though, this one is not explicitly labeled as a SubGroupList in the field names. 
+
+The following is used in the CSXML.add_title method when there is a titleTranslationSubGroupList:
+
+#+BEGIN_SRC ruby
+CSXML.add_group_list xml, 'title', [
+  {
+  "title" => attributes["title"],
+  "titleLanguage" => CSXML::Helpers.get_vocab('languages', attributes["titlelanguage"]),
+  }
+], 'titleTranslation', [
+  {
+    "titleTranslation" => attributes["titletranslation"],
+    "titleTranslationLanguage" => CSXML::Helpers.get_vocab('languages', attributes["titletranslationlanguage"])
+  }
+]
+#+END_SRC
+* simple repeats
+
+The difference between *simple repeats* and *simple repeat lists* seems to be only how the grouping/gathering field is named, not any difference in structure. 
+
+If a *simple repeat* field is named ~style~, then the grouping/parent field will be ~styles~
+
+If a *simple repeat list* field is named ~objectStatus~, the grouping/parent field is ~objectStatusList~
+
+#+BEGIN_SRC xml
+    <briefDescriptions>
+      <briefDescription>Ut consequat semper viverra nam libero justo laoreet sit amet cursus sit amet dictum sit.</briefDescription>
+    </briefDescriptions>
+
+    <styles>
+      <style>fauve</style>
+      <style>post-impressionist</style>
+    </styles>
+#+END_SRC
+
+* simple_repeat_lists
+
+See above for the difference between *simple repeats* and *simple repeat lists*
+
+#+BEGIN_SRC xml
+    <objectStatusList>
+      <objectStatus>copy</objectStatus>
+    </objectStatusList>
+#+END_SRC
