@@ -47,7 +47,11 @@ def self.map(xml, attributes)
 end
 #+END_SRC
 
-Alternately, each field could be handled manually via ~CSXML.add_group_list~
+Alternately, each field could be handled manually via ~CSXML.add_group_list~:
+
+#+BEGIN_SRC ruby
+CSXML.add_group_list(xml, 'technicalAttribute', [{technicalAttribute => attributes['techattribute']}])
+#+END_SRC
 
 * group list containing another group list
 
