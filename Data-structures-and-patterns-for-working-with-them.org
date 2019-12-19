@@ -8,6 +8,13 @@
 
 * simple groups
 
+Used to create GroupList when:
+
+ - import of only one field within the group is supported
+ - the name of the supported field is the same name used in the group and groupList names
+
+For example, at this time, the core collectionobject module does not support importing technicalAttributeMeasurementUnit or technicalAttributeMeasurement from the CSV, so only the technicalAttribute field in this group is supported. The *technicalAttribute* field matches *technicalAttribute*GroupList and *technicalAttribute*Group exactly. 
+
 #+BEGIN_SRC xml
     <objectProductionPlaceGroupList>
       <objectProductionPlaceGroup>
@@ -40,11 +47,7 @@ def self.map(xml, attributes)
 end
 #+END_SRC
 
-Alternately, each field could be handled separately: 
-
-#+BEGIN_SRC ruby
-CSXML.add_group_list(xml, 'technicalAttribute', [{technicalAttribute => attributes['techattribute']}])
-#+END_SRC
+Alternately, each field could be handled manually via ~CSXML.add_group_list~
 
 * group list containing another group list
 
