@@ -109,15 +109,7 @@ Groups consist of multiple fields that occur together in a block, where the bloc
 
 1. Given that fieldGroups by definition can be multivalued, write the code to split/handle multiple groups.
 
-2. Verify that each field in a group has the same number of values. For example, the following is good: 
-
-name: name1; name2; name3
-type: type1; ; type3 
-
-The following is problematic: 
-
-name: name1; name2; name3
-type: type1; type3 
+2. Verify that each field in a group has the same number of values.
 
 3. Do not use the first field appearing in a group as the iterator to control the setting of all other values in the group. CollectionSpace has very few required fields and it is highly likely that first field will often be blank. The other fields in the group still need to be set. 
 
