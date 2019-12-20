@@ -1,0 +1,109 @@
+Applies various transformations to field values being prepared for a FieldGroupList. 
+
+Used with ~CSXML.prep_and_add_single_level_group_list~ and ~CSXML.add_nested_group_lists~ to specify changes that should be made to the data after splitting and formatting for writing out the groups. 
+
+For examples of use, see the anthro/collectionobject converter module and ~CSXML.add_title_with_translation~.
+
+Currently handles:
+  - find/replaces (plain or regexp)
+  - setting vocab or authority URNs
+  - special transformations listed below
+
+* Usage and arguments
+
+Is called like: 
+
+~CSXML::Helpers.apply_transforms(transforms, groups)~
+
+** transforms 
+
+A hash of hashed transformation instructions 3 layers deep. 
+
+*Layer 1 - transforms.keys* -- the fieldNames on which transformations should be done.
+
+*Layer 2 - transforms['field'].keys* -- the type of transformations to be done: 
+
+ - replace
+ - vocab
+ - authority
+ - special
+
+*Layer 3 - transforms['field']['type']* -- details on the transformation. Format varies per type. See below for details.
+
+Here is an example ~transforms~ hash:
+
+#+BEGIN_SRC ruby
+transforms = {
+  'fieldOne' => {'replace' => [{'find' => ' - ',
+                                'replace' => '-',
+                                'type' => 'plain'},
+                               {'find' => '^The (.)',
+                                'replace' => '\1',
+                                'type' => 'regexp'}],
+                 'vocab' => 'agerange'
+                },
+  'fieldTwo' => {'replace' => [{'find' => '[bc]at',
+                                'replace' => 'batcat',
+                                'type' => 'regexp'}],
+                 'authority' => ['placeauthorities', 'place']
+                },
+  'fieldSix' => {'special' => 'boolean'},
+  'fieldTen' => {'special' => 'behrensmeyer_translate'}
+}
+#+END_SRC
+*** replace
+
+Array of hashes. Each hash contains the pattern to search for (find), what to replace it with (replace), and the type of match/replace to do (type). 
+
+Each hash specifies one find/replace operation. These are carried out in the order specified. 
+
+Type values are 'plain' or 'regexp'.
+
+When type is 'regexp', find/replace strings *recorded in single quotes* will be treated literally/directly as a regular expression. For example, ~'find' => '^The.* b'~ is equivalent to ~/^The.* b/~ and will match 'The b', 'They b', or 'Theremins b'. 
+
+You can use ~\1~, etc regexp capture group replacements in the replace, but make sure they are in single quotes. (A replace value of "\1" (with double quotes) will result in insertion of "\u0001".)
+
+
+*** vocab
+
+String. Give the name of the vocabulary. 
+
+Converts the plain string field value to CS URN for vocabulary term.
+
+*** authority
+
+Array with two elements. First element is authority type. Second element is authority name. 
+
+Converts the plain string field value to CS URN for authority term.
+
+*** special 
+
+String. Term/name of special processing to do on the field. The following are currently supported: 
+
+ - boolean
+   - Flexible mapping of common csv data values to 'true' or 'false'
+     - True, true, t, yes, y => true
+     - False, false, f, no, n, empty string => false
+ - behrensmeyer_translate
+   - Allows csv to just contain the Behrensmeyer numbers (0-5)
+   - Maps these to the full terms used in the vocabulary, so we can get the right vocabulary URN
+
+** groups
+
+Array of fieldGroup hashes on which to perform the transformations. A field group hash looks like: 
+
+#+BEGIN_SRC ruby
+{
+  'ageRange' => 'adolescent 26 - 75%',
+  'behrensmeyerUpper' => '4',
+  'behrensmeyerSingleLower' => '2',
+  'commingledRemainsNote' =>  'Note text',
+  'sex' => 'Possibly female',
+  'count' => '2',
+  'minIndividuals' => '1',
+  'dentition' => 'true',
+  'bone' => 'cranium'
+}
+#+END_SRC
+
+Note that splitting of values should have already occurred at this point. If you have three values for fields in 'ageRange', you will be sending through a ~groups~ array of 3 field group hashes. 
