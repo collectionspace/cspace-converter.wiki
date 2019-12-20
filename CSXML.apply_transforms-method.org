@@ -87,6 +87,8 @@ String. Term/name of special processing to do on the field. The following are cu
  - behrensmeyer_translate
    - Allows csv to just contain the Behrensmeyer numbers (0-5)
    - Maps these to the full terms used in the vocabulary, so we can get the right vocabulary URN
+ - unstructured_date
+   - currently provides limited support for converting common date formats to YYYY-MM-DD for populating a plain/unstructured date field
 
 ** groups
 
