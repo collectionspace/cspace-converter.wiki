@@ -59,7 +59,7 @@ Each hash specifies one find/replace operation. These are carried out in the ord
 
 Type values are 'plain' or 'regexp'.
 
-When type is 'regexp', find/replace strings *recorded in single quotes* will be treated literally/directly as a regular expression. For example, ~'find' => '^The.* b'~ is equivalent to ~/^The.* b/~ and will match 'The b', 'They b', or 'Theremins b'. 
+When type is 'regexp', find/replace strings *recorded in single quotes* will be treated literally/directly as a regular expression. For example, in 'find', '^The.* b' is equivalent to ~/^The.* b/~ and will match 'The b', 'They b', or 'Theremins b'. 
 
 You can use ~\1~, etc regexp capture group replacements in the replace, but make sure they are in single quotes. (A replace value of "\1" (with double quotes) will result in insertion of "\u0001".)
 
@@ -107,3 +107,11 @@ Array of fieldGroup hashes on which to perform the transformations. A field grou
 #+END_SRC
 
 Note that splitting of values should have already occurred at this point. If you have three values for fields in 'ageRange', you will be sending through a ~groups~ array of 3 field group hashes. 
+
+* Adding new special transformations
+
+ - add method for the new transformation (examples: ~CSXML::Helpers.to_boolean~, ~CSXML::Helpers.behrensmeyer_translate~)
+ - test the new method in the appropriate spec file
+ - call the method from the case statement in ~CSXML::Helpers.apply_transforms~
+ - add an expectation to ~spec/collectionspace/tools/xml_helpers_spec.rb~ > ~describe #apply_transforms~ test to verify the integration of the methods
+ - update this page to list the new special type
