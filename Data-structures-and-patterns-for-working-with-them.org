@@ -1,120 +1,193 @@
 * pairs
 
+Fields that have only a single value, and that are not part of a field group. These fields appear at the top level of the document hierarchy, under the module namespace. Some examples: 
+
 #+BEGIN_SRC xml
 <sex>male</sex>
 <recordStatus>approved</recordStatus>
 <numberOfObjects>1</numberOfObjects>
 #+END_SRC
 
-* simple groups
-
-Used to create GroupList when:
-
- - import of only one field within the group is supported
- - the name of the supported field is the same name used in the group and groupList names
-
-For example, at this time, the core collectionobject module does not support importing technicalAttributeMeasurementUnit or technicalAttributeMeasurement from the CSV, so only the technicalAttribute field in this group is supported. The *technicalAttribute* field matches *technicalAttribute*GroupList and *technicalAttribute*Group exactly. 
-
-#+BEGIN_SRC xml
-    <objectProductionPlaceGroupList>
-      <objectProductionPlaceGroup>
-        <objectProductionPlaceRole/>
-        <objectProductionPlace>Louisville, KY</objectProductionPlace>
-      </objectProductionPlaceGroup>
-    </objectProductionPlaceGroupList>
-
-    <technicalAttributeGroupList>
-      <technicalAttributeGroup>
-        <technicalAttribute>record-speed</technicalAttribute>
-        <technicalAttributeMeasurementUnit/>
-        <technicalAttributeMeasurement/>
-      </technicalAttributeGroup>
-    </technicalAttributeGroupList>
-#+END_SRC
-
-The code for handling these might look like:
+Pattern for dealing with these in module code: 
 
 #+BEGIN_SRC ruby
-def self.simple_groups
+def self.pairs
   {
-    'productionplace' => 'objectProductionPlace',
-    'techattribute' => 'technicalAttribute',
+    'sex' => 'sex',
+    'recordstatus' => 'recordStatus',
+    'objectnumber' => 'objectNumber'
   }
 end
 
 def self.map(xml, attributes)
-  CSXML::Helpers.add_simple_groups(xml, attributes, CoreCollectionObject.simple_groups)
+  CSXML::Helpers.add_pairs(xml, attributes, CoreCollectionObject.pairs)
 end
 #+END_SRC
 
-Alternately, each field could be handled manually via ~CSXML.add_group_list~:
+* repeats
+
+Fields that can have multiple values, but that are not part of a field group.
+
+*simple repeats* and *simple repeat lists* are similar. They differ in the naming of the parent element.
+
+For *simple repeats*, the parent/grouping field name is the pluralized field name. 
+
+For *simple repeat lists*, the parent/grouping field name is the field name with "List" appended to it. 
+
+*Best practice for writing code to handle repeats:*
+Given that fields defined as repeats by definition can be multivalued, write the code to split/handle multiple values. 
+
+** simple repeats
+
+#+BEGIN_SRC xml
+<briefDescriptions>
+  <briefDescription>Ut consequat semper viverra nam libero justo laoreet sit amet cursus sit amet dictum sit.</briefDescription>
+</briefDescriptions>
+
+<styles>
+  <style>fauve</style>
+  <style>post-impressionist</style>
+</styles>
+#+END_SRC
+
+Pattern for working with simple repeats: 
 
 #+BEGIN_SRC ruby
-CSXML.add_group_list(xml, 'technicalAttribute', [{technicalAttribute => attributes['techattribute']}])
+def self.simple_repeats
+  {
+    'briefdescription' => 'briefDescriptions',
+    'style' => 'styles',
+  }
+
+def self.map(xml, attributes)
+  CSXML::Helpers.add_simple_repeats(xml, attributes, CoreCollectionObject.simple_repeats)
+end
 #+END_SRC
 
-* group list containing another group list
-
-One example is the ~titleGroup~, which contains ~titleTranslationSubGroupList~: 
+** simple repeat lists
 
 #+BEGIN_SRC xml
-<titleGroupList>
-      <titleGroup>
-        <titleTranslationSubGroupList>
-          <titleTranslationSubGroup>
-            <titleTranslation>Un Homme</titleTranslation>
-            <titleTranslationLanguage>urn:cspace:core.collectionspace.org:vocabularies:name(languages):item:name(fra)'French'</titleTranslationLanguage>
-          </titleTranslationSubGroup>
-        </titleTranslationSubGroupList>
-        <titleType/>
-        <titleLanguage>urn:cspace:core.collectionspace.org:vocabularies:name(languages):item:name(eng)'English'</titleLanguage>
-        <title>A Man</title>
-      </titleGroup>
-    </titleGroupList>
+<objectStatusList>
+  <objectStatus>copy</objectStatus>
+</objectStatusList>
 #+END_SRC
 
-Another could be ~commingledRemainsGroupList/commingledRemainsGroup/mortuaryTreatmentGroupList/mortuaryTreatmentGroup/mortuaryTreatment~ though, this one is not explicitly labeled as a SubGroupList in the field names. 
-
-The following is used in the CSXML.add_title method when there is a titleTranslationSubGroupList:
+Pattern for working with simple repeat lists: 
 
 #+BEGIN_SRC ruby
-CSXML.add_group_list xml, 'title', [
+def self.simple_repeat_lists
   {
-  "title" => attributes["title"],
-  "titleLanguage" => CSXML::Helpers.get_vocab('languages', attributes["titlelanguage"]),
+    'objectstatus' => 'objectStatus'
   }
-], 'titleTranslation', [
-  {
-    "titleTranslation" => attributes["titletranslation"],
-    "titleTranslationLanguage" => CSXML::Helpers.get_vocab('languages', attributes["titletranslationlanguage"])
-  }
-]
+end
+
+def self.map(xml, attributes)
+  CSXML::Helpers.add_simple_repeats(xml, attributes, CoreCollectionObject.simple_repeat_lists, 'List')
+end
 #+END_SRC
-* simple repeats
 
-The difference between *simple repeats* and *simple repeat lists* seems to be only how the grouping/gathering field is named, not any difference in structure. 
+* groups
 
-If a *simple repeat* field is named ~style~, then the grouping/parent field will be ~styles~
-
-If a *simple repeat list* field is named ~objectStatus~, the grouping/parent field is ~objectStatusList~
+Groups consist of multiple fields that occur together in a block, where the block is repeatable. They usually have the following structural pattern: 
 
 #+BEGIN_SRC xml
-    <briefDescriptions>
-      <briefDescription>Ut consequat semper viverra nam libero justo laoreet sit amet cursus sit amet dictum sit.</briefDescription>
-    </briefDescriptions>
-
-    <styles>
-      <style>fauve</style>
-      <style>post-impressionist</style>
-    </styles>
+<exampleGroupList>
+  <exampleGroup>
+    <fieldInExampleGroup/>
+    <anotherFieldInExampleGroup/>
+    <yetAnotherFieldInExampleGroup/>
+  </exampleGroup>
+  <exampleGroup>
+    <fieldInExampleGroup/>
+    <anotherFieldInExampleGroup/>
+    <yetAnotherFieldInExampleGroup/>
+  </exampleGroup>
+</exampleGroupList>
 #+END_SRC
 
-* simple_repeat_lists
+*Best practice for writing code to handle groups:*
 
-See above for the difference between *simple repeats* and *simple repeat lists*
+1. Given that fieldGroups by definition can be multivalued, write the code to split/handle multiple groups.
 
-#+BEGIN_SRC xml
-    <objectStatusList>
-      <objectStatus>copy</objectStatus>
-    </objectStatusList>
-#+END_SRC
+2. Verify that each field in a group has the same number of values. For example, the following is good: 
+
+name: name1; name2; name3
+type: type1; ; type3 
+
+The following is problematic: 
+
+name: name1; name2; name3
+type: type1; type3 
+
+3. Do not use the first field appearing in a group as the iterator to control the setting of all other values in the group. CollectionSpace has very few required fields and it is highly likely that first field will often be blank. The other fields in the group still need to be set. 
+
+** simple groups
+
+ Used to create GroupList when:
+
+  - import of only one field within the group is supported
+  - the name of the supported field is the same name used in the group and groupList names
+
+ For example, at this time, the core collectionobject module does not support importing technicalAttributeMeasurementUnit or technicalAttributeMeasurement from the CSV, so only the technicalAttribute field in this group is supported. The *technicalAttribute* field matches *technicalAttribute*GroupList and *technicalAttribute*Group exactly. 
+
+ #+BEGIN_SRC xml
+     <objectProductionPlaceGroupList>
+       <objectProductionPlaceGroup>
+         <objectProductionPlaceRole/>
+         <objectProductionPlace>Louisville, KY</objectProductionPlace>
+       </objectProductionPlaceGroup>
+     </objectProductionPlaceGroupList>
+
+     <technicalAttributeGroupList>
+       <technicalAttributeGroup>
+         <technicalAttribute>record-speed</technicalAttribute>
+         <technicalAttributeMeasurementUnit/>
+         <technicalAttributeMeasurement/>
+       </technicalAttributeGroup>
+     </technicalAttributeGroupList>
+ #+END_SRC
+
+ The code for handling these might look like:
+
+ #+BEGIN_SRC ruby
+ def self.simple_groups
+   {
+     'productionplace' => 'objectProductionPlace',
+     'techattribute' => 'technicalAttribute',
+   }
+ end
+
+ def self.map(xml, attributes)
+   CSXML::Helpers.add_simple_groups(xml, attributes, CoreCollectionObject.simple_groups)
+ end
+ #+END_SRC
+
+ Alternately, each field could be handled manually via ~CSXML.add_group_list~:
+
+ #+BEGIN_SRC ruby
+ CSXML.add_group_list(xml, 'technicalAttribute', [{technicalAttribute => attributes['techattribute']}])
+ #+END_SRC
+
+** group list containing another group list
+
+ One example is the ~titleGroup~, which contains ~titleTranslationSubGroupList~: 
+
+ #+BEGIN_SRC xml
+ <titleGroupList>
+       <titleGroup>
+         <titleTranslationSubGroupList>
+           <titleTranslationSubGroup>
+             <titleTranslation>Un Homme</titleTranslation>
+             <titleTranslationLanguage>urn:cspace:core.collectionspace.org:vocabularies:name(languages):item:name(fra)'French'</titleTranslationLanguage>
+           </titleTranslationSubGroup>
+         </titleTranslationSubGroupList>
+         <titleType/>
+         <titleLanguage>urn:cspace:core.collectionspace.org:vocabularies:name(languages):item:name(eng)'English'</titleLanguage>
+         <title>A Man</title>
+       </titleGroup>
+     </titleGroupList>
+ #+END_SRC
+
+ Another is ~commingledRemainsGroupList/commingledRemainsGroup/mortuaryTreatmentGroupList/mortuaryTreatmentGroup/mortuaryTreatment~ though, this one is not explicitly labeled as a SubGroupList in the field names. 
+
+See the code for these fields in [[https://github.com/collectionspace/cspace-converter/pull/170][PR#170]] or after for patterns to use for this situation.
