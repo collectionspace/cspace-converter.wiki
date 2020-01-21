@@ -27,3 +27,24 @@ let(:xpaths) {[
 
 The transformation only works on one XML element at a time, each expected value must be specified as a separate transformed xpath value. `[1]` indicates the first value.
 
+== Testing the addition of shortIdentifier field
+
+Rspec does not get the full spec passed in, so it does not know how exactly to create a real shortIdentifier. 
+
+We can fake this a bit by passing a specific config value for the shortIdentifier explicitly as we set up our test: 
+
+The setup
+[source,ruby]
+----
+let(:coreconcept) { CoreConcept.new(attributes, {identifier: 'TESTIDENTIFIERVALUE'}) }
+----
+
+The test
+[source,ruby]
+----
+it "sets shortIdentifier" do
+  xpath = '/document/*/shortIdentifier'
+  conv_text = get_text(doc, xpath)
+  expect(conv_text).to eq('TESTIDENTIFIERVALUE')
+end
+----
