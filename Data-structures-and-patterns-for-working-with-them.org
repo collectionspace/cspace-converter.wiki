@@ -28,10 +28,10 @@ end
 
 Fields that can have multiple values, but that are not part of a field group.
 
-[NOTE]
-====
+*NOTE*
+
 Prior to January 2020, a fine distinction was made between *simple repeats* and *simple repeat lists*. These structures differd only in the naming of the parent element. The distinction has been removed and the code simplified to handle all repeat structures consistently.
-====
+
 
 *Best practice for writing code to handle repeats:*
 Given that fields defined as repeats by definition can be multivalued, write the code to split/handle multiple values. 
@@ -66,7 +66,7 @@ def self.map(xml, attributes)
 end
 #+END_SRC
 
-`repeat_fields` hash structure: key is csvheader/attribute value. Value is a two-element array. First element is the parent field name for the CollectionSpace XML output. Second element is the child field name. 
+^repeat_fields^ hash structure: key is csvheader/attribute value. Value is a two-element array. First element is the parent field name for the CollectionSpace XML output. Second element is the child field name. 
 
 `repeat_transforms` hash is optional and is used to specify any transformations that should be performed on the data. See [[https://github.com/collectionspace/cspace-converter/wiki/CSXML.apply_transforms-method][CSXML.apply_transforms method]] for details on specifying transformations.
 
