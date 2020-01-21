@@ -4,7 +4,7 @@ http://www.betterspecs.org/[BetterSpecs] offers some good general style guidelin
 
 == cspace-converter specific methods
 
-* Defined in spec/helpers.rb -- see the code for specific in-line documentation
+* Defined in https://github.com/collectionspace/cspace-converter/blob/master/spec/helpers.rb[spec/helpers.rb] -- see the code for specific in-line documentation
 ** get_attributes - returns values for the first data row in in the CSV (i.e. the first row after the header)
 ** get_attributes_by_row - returns values for a specified row in the CSV
 
