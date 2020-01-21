@@ -33,8 +33,7 @@ Fields that can have multiple values, but that are not part of a field group.
 Prior to January 2020, a fine distinction was made between *simple repeats* and *simple repeat lists*. These structures differd only in the naming of the parent element. The distinction has been removed and the code simplified to handle all repeat structures consistently.
 
 
-*Best practice for writing code to handle repeats:*
-Given that fields defined as repeats by definition can be multivalued, write the code to split/handle multiple values. 
+*Example output of repeats:*
 
 #+BEGIN_SRC xml
 <briefDescriptions>
@@ -73,6 +72,12 @@ end
 If you are not applying any transformations, you can just call: 
 
 ~CSXML::Helpers.add_repeats(xml, attributes, repeat_fields)~
+
+~CSXML::Helpers.add_repeats~ handles: 
+
+ - splitting of multivalued fields
+ - applying transformations
+ - writing the parent fields and child fields for each value to the XML output
 
 * groups
 
