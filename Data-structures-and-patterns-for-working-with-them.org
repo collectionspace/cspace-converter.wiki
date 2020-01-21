@@ -28,7 +28,7 @@ end
 
 Fields that can have multiple values, but that are not part of a field group.
 
-NOTE
+[NOTE]
 ====
 Prior to January 2020, a fine distinction was made between *simple repeats* and *simple repeat lists*. These structures differd only in the naming of the parent element. The distinction has been removed and the code simplified to handle all repeat structures consistently.
 ====
