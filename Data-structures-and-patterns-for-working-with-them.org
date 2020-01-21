@@ -28,63 +28,51 @@ end
 
 Fields that can have multiple values, but that are not part of a field group.
 
-*simple repeats* and *simple repeat lists* are similar. They differ in the naming of the parent element.
-
-For *simple repeats*, the parent/grouping field name is the pluralized field name. 
-
-For *simple repeat lists*, the parent/grouping field name is the field name with "List" appended to it. 
+NOTE
+====
+Prior to January 2020, a fine distinction was made between *simple repeats* and *simple repeat lists*. These structures differd only in the naming of the parent element. The distinction has been removed and the code simplified to handle all repeat structures consistently.
+====
 
 *Best practice for writing code to handle repeats:*
 Given that fields defined as repeats by definition can be multivalued, write the code to split/handle multiple values. 
 
-** simple repeats
-
 #+BEGIN_SRC xml
 <briefDescriptions>
   <briefDescription>Ut consequat semper viverra nam libero justo laoreet sit amet cursus sit amet dictum sit.</briefDescription>
+  <briefDescription>Laoreet sit amet cursus sit amet dictum sit.</briefDescription>
 </briefDescriptions>
-
 <styles>
   <style>fauve</style>
   <style>post-impressionist</style>
 </styles>
-#+END_SRC
-
-Pattern for working with simple repeats: 
-
-#+BEGIN_SRC ruby
-def self.simple_repeats
-  {
-    'briefdescription' => 'briefDescriptions',
-    'style' => 'styles',
-  }
-
-def self.map(xml, attributes)
-  CSXML::Helpers.add_simple_repeats(xml, attributes, CoreCollectionObject.simple_repeats)
-end
-#+END_SRC
-
-** simple repeat lists
-
-#+BEGIN_SRC xml
 <objectStatusList>
   <objectStatus>copy</objectStatus>
 </objectStatusList>
 #+END_SRC
 
-Pattern for working with simple repeat lists: 
+Pattern for working with simple repeats: 
 
 #+BEGIN_SRC ruby
-def self.simple_repeat_lists
-  {
-    'objectstatus' => 'objectStatus'
-  }
-end
-
 def self.map(xml, attributes)
-  CSXML::Helpers.add_simple_repeats(xml, attributes, CoreCollectionObject.simple_repeat_lists, 'List')
+  repeat_fields = {
+    'briefdescription' => ['briefDescriptions', 'briefDescription'],
+    'style' => ['styles', 'style'],
+    'objectstatus' => ['objectStatusList', 'objectStatus']
+  }
+  repeat_transforms = {
+    'style' => {'authority' => ['conceptauthorities', 'style']}
+  }
+  CSXML::Helpers.add_repeats(xml, attributes, repeat_fields, repeat_transforms)
 end
 #+END_SRC
+
+`repeat_fields` hash structure: key is csvheader/attribute value. Value is a two-element array. First element is the parent field name for the CollectionSpace XML output. Second element is the child field name. 
+
+`repeat_transforms` hash is optional and is used to specify any transformations that should be performed on the data. See [[https://github.com/collectionspace/cspace-converter/wiki/CSXML.apply_transforms-method][CSXML.apply_transforms method]] for details on specifying transformations.
+
+If you are not applying any transformations, you can just call: 
+
+`CSXML::Helpers.add_repeats(xml, attributes, repeat_fields)`
 
 * groups
 
