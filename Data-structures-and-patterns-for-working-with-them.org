@@ -66,13 +66,13 @@ def self.map(xml, attributes)
 end
 #+END_SRC
 
-^repeat_fields^ hash structure: key is csvheader/attribute value. Value is a two-element array. First element is the parent field name for the CollectionSpace XML output. Second element is the child field name. 
+~repeat_fields~ hash structure: key is csvheader/attribute value. Value is a two-element array. First element is the parent field name for the CollectionSpace XML output. Second element is the child field name. 
 
-`repeat_transforms` hash is optional and is used to specify any transformations that should be performed on the data. See [[https://github.com/collectionspace/cspace-converter/wiki/CSXML.apply_transforms-method][CSXML.apply_transforms method]] for details on specifying transformations.
+~repeat_transforms hash is optional and is used to specify any transformations that should be performed on the data. See [[https://github.com/collectionspace/cspace-converter/wiki/CSXML.apply_transforms-method][CSXML.apply_transforms method]] for details on specifying transformations.
 
 If you are not applying any transformations, you can just call: 
 
-`CSXML::Helpers.add_repeats(xml, attributes, repeat_fields)`
+~CSXML::Helpers.add_repeats(xml, attributes, repeat_fields)~
 
 * groups
 
