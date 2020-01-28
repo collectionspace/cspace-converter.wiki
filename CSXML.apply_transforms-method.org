@@ -91,6 +91,10 @@ String. Term/name of special processing to do on the field. The following are cu
    - converts common date formats to YYYY-MM-DD for populating a plain/unstructured date field *as a string*
  - unstructured_date_stamp
    - converts common date formats to YYYY-MM-DDT00:00:00.000Z for populating a plain/unstructured date field *as a datestamp*
+ - upcase_first_char
+   - Capitalizes first character of string
+ - downcase_first_char
+   - Downcases first character of string
 
 ** groups
 
