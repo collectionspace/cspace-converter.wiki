@@ -1,0 +1,12 @@
+The converter tool supports a number of different CollectionSpace data profiles, such as `core` (or common), `anthro`, `lhmc`, and `publicart`. 
+
+Data profiles like `anthro`, `lhmc`, and `publicart` build on and modify `core`. Data profiles may add new fields, remove `core` fields, change how a field is labeled in the user interface, and change the data source (option list, vocabulary, or authority) for the field.footnote:[Data profiles cannot modify the repeatability, the XML schema path, or the data type of a field.]
+
+The converter tool module for `anthro` only needs to define how to convert fields that: 
+
+ - are not part of `core`
+ - are part of `core` but have a different data source (vocabulary or authority)
+ - are part of `core`, but not included in `anthro`
+
+There are /extensions/, or groupings of fields not part of `core`, but that are used by one or more other profiles. For example, the `culturalcare` extension is used by `anthro` and `lhmc`.footnote:[And ohc, because ohc modifies `anthro`] However, the `livingplant` extension is currently only used by `bonsai`.
+
