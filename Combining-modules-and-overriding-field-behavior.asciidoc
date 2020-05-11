@@ -11,7 +11,7 @@ The converter tool module for `anthro` only needs to define how to convert field
  - are part of `core` but have a different data source (vocabulary or authority)footnote:[Option list values are converted into plain text, not a URN, so the use of an option list requires no converter tool configuration.]
  - are part of `core`, but not included in `anthro`
 
-There are /extensions/, or groupings of fields not part of `core`, but that are used by one or more other profiles. For example, the `culturalcare` extension is used by `anthro` and `lhmc`.footnote:[And ohc, because ohc modifies `anthro`] However, the `livingplant` extension is currently only used by `bonsai`.
+There are _extensions_, or groupings of fields not part of `core`, but that are used by one or more other profiles. For example, the `culturalcare` extension is used by `anthro` and `lhmc`.footnote:[And ohc, because ohc modifies `anthro`] However, the `livingplant` extension is currently only used by `bonsai`.
 
 *I've created a tool that quickly outputs a list of differences between profiles that require converter tool work.* It is very easy to output a report of changes, so please request that instead of manually trying to identify differences!
 
