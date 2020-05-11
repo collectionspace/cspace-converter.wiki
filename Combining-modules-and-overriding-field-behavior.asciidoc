@@ -1,12 +1,44 @@
+== About profiles, extensions, and modules
+NOTE: In this article, the term "module" refers to a Ruby module. "Data profile" and "extension" are used as CollectionSpace concepts. The converter tool itself has the notion of a "profile" 
+
 The converter tool supports a number of different CollectionSpace data profiles, such as `core` (or common), `anthro`, `lhmc`, and `publicart`. 
 
-Data profiles like `anthro`, `lhmc`, and `publicart` build on and modify `core`. Data profiles may add new fields, remove `core` fields, change how a field is labeled in the user interface, and change the data source (option list, vocabulary, or authority) for the field.footnote:[Data profiles cannot modify the repeatability, the XML schema path, or the data type of a field.]
+Data profiles like `anthro`, `lhmc`, and `publicart` build on and modify `core`. Data profiles may add new fields, remove `core` fields, change how a field is labeled in the user interface, and change the data source (option list, vocabulary, or authority) for the field.footnote:[Data profiles cannot modify the repeatability, the XML schema path, or the data type of a field.] Only a subset of these changes are relevant to the converter tool.
 
 The converter tool module for `anthro` only needs to define how to convert fields that: 
 
  - are not part of `core`
- - are part of `core` but have a different data source (vocabulary or authority)
+ - are part of `core` but have a different data source (vocabulary or authority)footnote:[Option list values are converted into plain text, not a URN, so the use of an option list requires no converter tool configuration.]
  - are part of `core`, but not included in `anthro`
 
 There are /extensions/, or groupings of fields not part of `core`, but that are used by one or more other profiles. For example, the `culturalcare` extension is used by `anthro` and `lhmc`.footnote:[And ohc, because ohc modifies `anthro`] However, the `livingplant` extension is currently only used by `bonsai`.
+
+*I've created a tool that quickly outputs a list of differences between profiles that require converter tool work.* It is very easy to output a report of changes, so please request that instead of manually trying to identify differences!
+
+=== Organization of code for profiles
+Each data profile, including `core` is its own converter tool module, represented by a directory in `lib/collectionspace/converter`. Each record type for each data profile module is a Ruby class, defined in a file in the module directory.
+
+=== Organization of code for extensions
+Prior to 2020-05-08, the only extensions supported by the converter tool were used by only one profile heretofore included in the converter tool. That is, the `annotation` extension is used by `anthro` and `botgarden`, but as of this writing, we have no `botgarden` converter tool module. Therefore, the `annotation` extension behavior for `collectionobject` was coded in `lib/collectionspace/converter/anthro/collectionobject.rb`.
+
+Adding an `lhmc` converter tool module means we have our first extension used by multiple converter tool-supported modules: `cultural_care`. This requires a new pattern for handling extensions used in different modules.
+
+I have created `lib/collectionspace/converter/extensions` directory and the corresponding `CollectionSpace::Converter::Extensions` Ruby module. Each shared extension will be defined in one file in the `extensions` directory. A given extension may add fields to one or more record types, but typically not many record types. Thus, each of the extension module record types affected is defined as a Ruby class in the single file for the extension.
+
+=== How to combine and mix-in profiles and extensions in the code
+This is easier to see in some actual code.
+
+As of 2020-05-11, the code I refer to below is only in https://github.com/collectionspace/cspace-converter/tree/lhmc-co[the `lhmc-co` branch]
+
+The `lhmc` collectionobject converter contains extensive comments explaining the patterns for configuring overridden and removed fields, as well as mixing in an extension used by multiple modules.
+
+The `anthro` collectionobject converter gives examples of the above. It also currently defines fields for some extensions not used outside anthro (though ideally in the future, all extensions will be set up like `culturalcare` has been in the new LHMC branch).
+
+
+
+
+
+
+
+
 
