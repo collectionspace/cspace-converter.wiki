@@ -32,7 +32,7 @@ As of 2020-05-11, the code I refer to below is only in https://github.com/collec
 
 The `lhmc` collectionobject converter contains extensive comments explaining the patterns for configuring overridden and removed fields, as well as mixing in an extension used by multiple modules.
 
-The `anthro` collectionobject converter gives examples of the above. It also currently defines fields for some extensions not used outside anthro (though ideally in the future, all extensions will be set up like `culturalcare` has been in the new LHMC branch).
+The `anthro` collectionobject converter gives examples of the above. It also currently defines fields for some extensions not used outside anthro (though ideally in the future, all extensions will be set up like `cultural_care` has been in the new LHMC branch).
 
 
 
