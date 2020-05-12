@@ -23,7 +23,7 @@ Prior to 2020-05-08, the only extensions supported by the converter tool were us
 
 Adding an `lhmc` converter tool module means we have our first extension used by multiple converter tool-supported modules: `cultural_care`. This requires a new pattern for handling extensions used in different modules.
 
-I have created `lib/collectionspace/converter/extension` directory and the corresponding `CollectionSpace::Converter::Extension` Ruby module. Each shared extension will be defined in one file in the `extension` directory, as its own extension module. A given extension may add fields to one or more record types, each extension module's map method(s) should follow the pattern: `.map_{extension_name}_{recordtype}`.
+I have created `lib/collectionspace/converter/extension` directory and the corresponding `CollectionSpace::Converter::Extension` Ruby module. Each shared extension will be defined in one file in the `extension` directory, as its own extension module. A given extension may add fields to one or more record types. In general, when an extension is used in only one record type, or adds all of its fields to whatever record type it is used by, the extension module's map method(s) should follow the pattern: `.map_{extension_name}`. If an extension adds different field behavior to different record types, its method names should follow the pattern: `.map_{extension_name}_{recordtype}`.
 
 === How to combine and mix-in profiles and extensions in the code
 This is easier to see in some actual code.
