@@ -15,7 +15,7 @@ After the `after(:all)` and `before(:all)` declarations, set up the main test CS
 
 `AnthroCollectionObject.new(attributes)`
 
-===`describe...do` blocks on first level
+=== `describe...do` blocks on first level
 Create one for each method defined in the object/procedure/authority converter module. E.g., for lhmc collectionobject: 
 
 `describe '#map_common' do`
@@ -33,6 +33,8 @@ In each `describe` block, include a context block following the patterns given b
 * Overridden other fields
 
 If you are overriding only one field from a fieldGroup or List, make sure you test all other fields in that group or list to ensure the whole field grouping is being handled properly.
+
+For authority/vocab fields, this structure tests all values from all columns together, as long as the field(s) involved are multi-valued and your maxmimally-populated row in CSV contains values for all possibly authorities. If the field is not repeatable, separate rows will have to be tested to ensure authorities/vocabularies are being handled properly. An example of this pattern can be found in `publicart/organization_spec.rb`, for `foundingPlace`.
 
 For fields expected to be empty, you can: 
 
