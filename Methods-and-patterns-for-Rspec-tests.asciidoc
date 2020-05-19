@@ -8,8 +8,103 @@ http://www.betterspecs.org/[BetterSpecs] offers some good general style guidelin
 ** get_attributes - returns values for the first data row in in the CSV (i.e. the first row after the header)
 ** get_attributes_by_row - returns values for a specified row in the CSV
 
-== Testing vocabulary and authority results
+== Test patterns for field types
+=== Fields populated by authority or vocabulary
 
+[source, ruby]
+----
+context 'authority/vocab fields' do
+      [
+        #each element of the array should be an xpath pattern
+      ].each do |xpath|
+        context "#{xpath}" do
+          let(:urn_vals) { urn_values(doc, xpath) }
+          it 'is not empty' do
+            verify_field_is_populated(doc, xpath)
+          end
+
+          it 'values are URNs' do
+            verify_values_are_urns(urn_vals)
+          end
+          
+          it 'URNs match sample payload' do
+            verify_urn_match(urn_vals, record, xpath)
+          end
+        end
+      end
+    end
+----
+
+The xpaths no longer need to be repeated with number in square brackets to test multi-valued fields. 
+
+This tests that the value and the authority/vocabulary used are correct.
+
+=== Structured date fields
+
+[source, ruby]
+----
+    context 'structured date fields' do
+      [
+        "/document/#{ac}/commissionDate"
+      ].each do |xpath|
+        context "#{xpath}" do
+          it 'is not empty' do
+            expect(doc.xpath(xpath).size).to_not eq(0)
+          end
+          
+          it 'matches sample payload' do
+            expect(get_structured_date(doc, xpath)).to eq(get_structured_date(record, xpath))
+          end
+        end
+      end
+    end
+----
+
+=== Other fields expected to be populated
+These include free text fields, fields populated by option list, date and date stamp fields that are not full structured dates, boolean fields, and numeric fields. 
+
+[source, ruby]
+----
+    context 'non-authority/vocab fields' do
+        [
+          #each element of the array should be an xpath pattern
+        ].each do |xpath|
+          context "#{xpath}" do
+            it 'is not empty' do
+              verify_field_is_populated(doc, xpath)
+            end
+            
+            it 'matches sample payload' do
+              verify_value_match(doc, record, xpath)
+            end
+          end
+        end
+      end
+----
+
+=== Fields expected to be empty
+Core fields not included in a module
+
+[source, ruby]
+----
+    context 'fields not included in {module}' do
+      [
+          #each element of the array should be an xpath pattern
+      ].each do |xpath|
+        context "#{xpath}" do
+          it 'is empty' do
+            verify_field_is_empty(doc, xpath)
+          end
+        end
+      end
+    end
+----
+
+== Testing vocabulary and authority results
+=== New practice
+See *Fields populated by authority or vocabulary* section of "Test patterns for field types" above
+
+=== Old practice
 Rspec does not have access to vocabulary and authority caches so the ID values assigned in test conversions will not match ID values in fixture XML files. 
 
 We get around this by comparing only the labels from the generated and fixture values, as follows: 
