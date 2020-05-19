@@ -8,6 +8,37 @@ http://www.betterspecs.org/[BetterSpecs] offers some good general style guidelin
 ** get_attributes - returns values for the first data row in in the CSV (i.e. the first row after the header)
 ** get_attributes_by_row - returns values for a specified row in the CSV
 
+== Spec structure (describe, context, it...do blocks)
+The following outlines the desired structure of new-style rspec test files inside the main `RSpec.describe...do` block.
+
+After the `after(:all)` and `before(:all)` declarations, set up the main test CSV and XML fixture variables for the maximally populated record. *Make sure you are using `get_attributes` to populate `attributes`, `get_doc`, and `get_fixture`. When you create your object/procedure/authority object to test, you should call it like: 
+
+`AnthroCollectionObject.new(attributes)`
+
+===`describe...do` blocks on first level
+Create one for each method defined in the object/procedure/authority converter module. E.g., for lhmc collectionobject: 
+
+`describe '#map_common' do`
+`describe '#map_lhmc' do`
+`describe '#map_cultural_care' do`
+
+*Under each of these, define the expected namespace for the xpaths that will be tested*
+
+=== `context` blocks on the second level
+In each `describe` block, include a context block following the patterns given below, as relevant, for the following: 
+
+* Fields expected to be empty (only if the method overrides another profile or extension)
+* Overridden authority/vocab fields
+* Overridden structured date fields
+* Overridden other fields
+
+If you are overriding only one field from a fieldGroup or List, make sure you test all other fields in that group or list to ensure the whole field grouping is being handled properly.
+
+For fields expected to be empty, you can: 
+
+* Include values in columns that should not be mapped in the main testing CSV, for the maximally populated record
+* Create a separate CSV to test this (preferred, since people may try to use these CSVs as templates, and having unprocessed columns in the main ones would be confusing. I don't have a pattern for this yet, though. Coming soon...)
+
 == Test patterns for field types
 === Fields populated by authority or vocabulary
 
