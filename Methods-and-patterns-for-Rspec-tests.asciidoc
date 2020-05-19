@@ -45,7 +45,7 @@ This tests that the value and the authority/vocabulary used are correct.
 ----
     context 'structured date fields' do
       [
-        "/document/#{ac}/commissionDate"
+          #each element of the array should be an xpath pattern
       ].each do |xpath|
         context "#{xpath}" do
           it 'is not empty' do
@@ -99,28 +99,6 @@ Core fields not included in a module
       end
     end
 ----
-
-== Testing vocabulary and authority results
-=== New practice
-See *Fields populated by authority or vocabulary* section of "Test patterns for field types" above
-
-=== Old practice
-Rspec does not have access to vocabulary and authority caches so the ID values assigned in test conversions will not match ID values in fixture XML files. 
-
-We get around this by comparing only the labels from the generated and fixture values, as follows: 
-
-[source, ruby]
-----
-let(:xpaths) {[
-  { xpath: "/document/#{p}/osteoAgeEstimateGroupList/osteoAgeEstimateGroup[1]/osteoAgeEstimateAnalyst",
-    transform: ->(text) { CSURN.parse(text)[:label] }, 
-  { xpath: "/document/#{p}/osteoAgeEstimateGroupList/osteoAgeEstimateGroup[2]/osteoAgeEstimateAnalyst",
-    transform: ->(text) { CSURN.parse(text)[:label] } 
-  }
-]}
-----
-
-The transformation only works on one XML element at a time, each expected value must be specified as a separate transformed xpath value. `[1]` indicates the first value.
 
 == Testing the addition of shortIdentifier field
 
