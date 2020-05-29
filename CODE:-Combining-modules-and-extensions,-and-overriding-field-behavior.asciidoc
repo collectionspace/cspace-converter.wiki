@@ -34,6 +34,30 @@ The `lhmc` collectionobject converter contains extensive comments explaining the
 
 The `anthro` collectionobject converter gives examples of the above. It also currently defines fields for some extensions not used outside anthro (though ideally in the future, all extensions will be set up like `cultural_care` has been in the new LHMC branch).
 
+=== Special extensions
+==== Address
+The Address extension adds the same fields in the same structure to Location, Place, and Work authority record types across profiles. However, different profiles use different Place authorities to populate `addressMunicipality`, `addressStateOrProvince`, and `addressCountry`.
+
+To avoid having to re-define the entire address group every time it is used, you pass an array of authorities to use when you invoke the extension: 
+
+```
+Address.map_address(xml, attributes, ['place/local', 'place/tgn'])
+```
+
+[NOTE]
+====
+The authority names passed in here are the ones specified as sources in the data dictionaries and output in the JSON config files. 
+
+The part of this form after the slash is what should be appended to CSV column headers for fields that can be populated by multiple authorities. Case does not matter.
+
+The extension code translates these into the short_id values required by CSpace. 
+
+To summarize, using `addressCountry` field as an example, with Thesaurus of Geographic Names authority:
+ 
+* `place/tgn` is passed in to the Address module
+* CSV column for TGN values could be `addressCountryTgn` or `addressCountryTGN` because the header is downcased by the converter tool
+* the authority URNs created for values in that CSV column will use authority name `tgn_place`
+====
 
 
 
