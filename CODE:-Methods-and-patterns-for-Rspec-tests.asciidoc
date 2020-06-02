@@ -58,7 +58,7 @@ context 'authority/vocab fields' do
       [
         #each element of the array should be an xpath pattern
       ].each do |xpath|
-        context "#{xpath}" do
+        context xpath.to_s do
           let(:urn_vals) { urn_values(doc, xpath) }
           it 'is not empty' do
             verify_field_is_populated(doc, xpath)
@@ -125,7 +125,7 @@ The following sets up the tests to run on multiple rows of the CSV.
       [
           #each element of the array should be an xpath pattern
       ].each do |xpath|
-        context "#{xpath}" do
+        context xpath.to_s do
           it 'is not empty' do
             expect(doc.xpath(xpath).size).to_not eq(0)
           end
@@ -147,7 +147,7 @@ These include free text fields, fields populated by option list, date and date s
         [
           #each element of the array should be an xpath pattern
         ].each do |xpath|
-          context "#{xpath}" do
+          context xpath.to_s do
             it 'is not empty' do
               verify_field_is_populated(doc, xpath)
             end
@@ -169,7 +169,7 @@ Core fields not included in a module
       [
           #each element of the array should be an xpath pattern
       ].each do |xpath|
-        context "#{xpath}" do
+        context xpath.to_s do
           it 'is empty' do
             verify_field_is_empty(doc, xpath)
           end
