@@ -1,0 +1,9 @@
+Grab-bag page of queries useful for getting info/records out of MongoDB that you can't get from the UI (yet)
+
+== General queries
+=== Pattern for querying dates
+
+[source, ruby]
+----
+db.getCollection('collection_space_objects').find({'created_at': {"$lt" : new Date('2020-06-04')}})
+----
