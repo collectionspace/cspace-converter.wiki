@@ -1,9 +1,79 @@
-Grab-bag page of queries useful for getting info/records out of MongoDB that you can't get from the UI (yet)
+Grab-bag page of queries useful for getting info/records out of MongoDB that you can't get from the UI (yet). The commands querying `cspace-converter`-specific data models need to be run from the rails console (or the Robo app (gui for interacting with Mongo, as referenced on main readme page).
 
 == General queries
-=== Pattern for querying dates
+=== Dates
 
 [source, ruby]
 ----
 db.getCollection('collection_space_objects').find({'created_at': {"$lt" : new Date('2020-06-04')}})
+----
+
+== Tracking progress of an import
+
+I do these in the Robo app.
+
+=== How many data objects have been loaded?
+
+[source, ruby]
+----
+db.getCollection('data_objects').find({}).count()
+----
+
+=== How many of the loaded objects have errors (and what are the error messages?)
+
+[source, ruby]
+----
+db.getCollection('data_objects').find({'import_status': 0}, {'import_message': 1})
+----
+
+== Import failures
+=== Record identifiers and error messages for failed imports
+
+[source, ruby]
+----
+dataobjs = DataObject.where(import_batch: 'your_batchname')
+errs = dataobj.select{ |obj| obj.import_status == 0 }
+err_info = errs.map{ |err| [er.csv_data, er.import_message, er._id] }
+----
+
+Then use `puts` or whatever to get the specific pieces of info you need from err_info
+
+*For hierarchical relationships*, this is useful: 
+
+[source, ruby]
+----
+puts err_info.map{ |arr| "#{arr[0]['type']}: #{arr[0]['broader']} > #{arr[0]['narrower']} -- #{arr[1]} -- #{arr[2]}" }
+----
+
+*For non-hierarchical relationships*:
+
+[source, ruby]
+----
+puts err_info.map{ |arr| "#{arr[0]['subjectdocumenttype']} #{arr[0]['subjectidentifier']} <-> #{arr[0]['objectdocumenttype']} #{arr[0]['objectidentifier']} -- #{arr[1]} -- #{arr[2]}" }
+----
+
+== Transfer failures
+=== Record identifiers and error messages for failed transfers
+
+[source, ruby]
+----
+ co = CollectionSpaceObject.where(batch: 'your_batchname_here')
+ errs = []
+ co.each{ |o|
+   ts = TransferStatus.where(collection_space_object_id: o._id).first
+   errs << [o, ts.transfer_message] if ts && ts.transfer_status == false
+ }
+
+ err_hash = {}
+ errs.each{ |e|   
+  if err_hash.has_key?(e[1])
+    err_hash[e[1]] << e[0]
+  else
+    err_hash[e[1]] = [e[0]]
+  end
+ }
+
+ err_hash.each do |err, arr|
+   arr.each{ |o| puts "#{o.identifier} -- #{err}" }
+ end
 ----
