@@ -16,14 +16,14 @@ I do these in the Robo app.
 
 [source, ruby]
 ----
-db.getCollection('data_objects').find({}).count()
+db.getCollection('data_objects').find({import_batch: 'your_batchname'}).count()
 ----
 
 === How many of the loaded objects have errors (and what are the error messages?)
 
 [source, ruby]
 ----
-db.getCollection('data_objects').find({'import_status': 0}, {'import_message': 1})
+db.getCollection('data_objects').find({import_batch: 'your_batchname', 'import_status': 0}, {'import_message': 1})
 ----
 
 == Import failures
