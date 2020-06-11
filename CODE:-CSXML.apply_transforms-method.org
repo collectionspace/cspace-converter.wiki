@@ -59,7 +59,7 @@ Each hash specifies one find/replace operation. These are carried out in the ord
 
 Type values are 'plain' or 'regexp'.
 
-When type is 'regexp', find/replace strings *recorded in single quotes* will be treated literally/directly as a regular expression. For example, in 'find', '^The.* b' is equivalent to ~/^The.* b/~ and will match 'The b', 'They b', or 'Theremins b'. 
+When type is 'regexp', find/replace strings *recorded in single quotes* will be treated literally/directly as a regular expression. For example, in 'find', `'^The.* b'` is equivalent to ~/^The.* b/~ and will match 'The b', 'They b', or 'Theremins b'. 
 
 You can use ~\1~, etc regexp capture group replacements in the replace, but make sure they are in single quotes. (A replace value of "\1" (with double quotes) will result in insertion of "\u0001".)
 
