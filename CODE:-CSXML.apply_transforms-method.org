@@ -19,7 +19,7 @@ Is called like:
 
 A hash of hashed transformation instructions 3 layers deep. 
 
-*Layer 1 - transforms.keys* -- the fieldNames on which transformations should be done.
+*Layer 1 - transforms.keys* -- the column/attribute names on which transformations should be done.
 
 *Layer 2 - transforms['field'].keys* -- the type of transformations to be done: 
 
@@ -34,7 +34,7 @@ Here is an example ~transforms~ hash:
 
 #+BEGIN_SRC ruby
 transforms = {
-  'fieldOne' => {'replace' => [{'find' => ' - ',
+  'fieldone' => {'replace' => [{'find' => ' - ',
                                 'replace' => '-',
                                 'type' => 'plain'},
                                {'find' => '^The (.)',
@@ -42,13 +42,13 @@ transforms = {
                                 'type' => 'regexp'}],
                  'vocab' => 'agerange'
                 },
-  'fieldTwo' => {'replace' => [{'find' => '[bc]at',
+  'fieldtwo' => {'replace' => [{'find' => '[bc]at',
                                 'replace' => 'batcat',
                                 'type' => 'regexp'}],
                  'authority' => ['placeauthorities', 'place']
                 },
-  'fieldSix' => {'special' => 'boolean'},
-  'fieldTen' => {'special' => 'behrensmeyer_translate'}
+  'fieldsix' => {'special' => 'boolean'},
+  'fieldten' => {'special' => 'behrensmeyer_translate'}
 }
 #+END_SRC
 *** replace
