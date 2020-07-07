@@ -32,7 +32,7 @@ db.getCollection('data_objects').find({import_batch: 'your_batchname', 'import_s
 [source, ruby]
 ----
 dataobjs = DataObject.where(import_batch: 'your_batchname')
-errs = dataobj.select{ |obj| obj.import_status == 0 }
+errs = dataobjs.select{ |obj| obj.import_status == 0 }
 err_info = errs.map{ |err| [er.csv_data, er.import_message, er._id] }
 ----
 
