@@ -12,7 +12,7 @@ Batch.each{ |b| b.destroy }
 ----
 dataobjs = DataObject.where(import_batch: 'your_batchname')
 errs = dataobjs.select{ |obj| obj.import_status == 0 }
-err_info = errs.map{ |err| [er.csv_data, er.import_message, er._id] }
+err_info = errs.map{ |err| [err.csv_data, err.import_message, err._id] }
 ----
 
 Then use `puts` or whatever to get the specific pieces of info you need from err_info
