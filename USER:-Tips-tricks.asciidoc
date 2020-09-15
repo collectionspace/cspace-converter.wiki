@@ -1,0 +1,9 @@
+== Transferring new records and updates in the same batch
+
+If you run updates first and some records fail because they do not yet exist, you can run transfer and only the new records will be transferred (it is quick, as it only looks at update failures)
+
+== Deleting values in a field
+
+You can't actually do this currently. 
+
+Working on a hacky workaround?
